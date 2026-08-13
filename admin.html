@@ -6,125 +6,103 @@
     <title>SolarSmartHome | Admin Panel</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
     <script>
-        tailwind.config = {
-            theme: { extend: { fontFamily: { inter: ['Inter', 'sans-serif'] } } }
-        }
+        tailwind.config = { theme: { extend: { fontFamily: { inter: ['Inter', 'sans-serif'] } } } }
     </script>
     <style>
-        * { font-family: 'Inter', sans-serif; }
-        body { background: #0C1222; min-height: 100vh; }
-
-        .glass { background: rgba(26,35,50,0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.06); }
-        .input-dark {
-            background: rgba(12,18,34,0.7); border: 1px solid rgba(255,255,255,0.09);
-            color: #F8FAFC; transition: all 0.3s ease;
-        }
-        .input-dark:focus { outline: none; border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,0.14); }
-        .input-dark::placeholder { color: #3E4A5C; }
-
-        .stat-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
-        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
-
-        .bar-fill { transition: width 0.8s cubic-bezier(0.22,1,0.36,1); }
-
-        .table-row { transition: background 0.2s ease; }
-        .table-row:hover { background: rgba(255,255,255,0.03); }
-
-        .del-btn { transition: all 0.2s ease; }
-        .del-btn:hover { background: rgba(239,68,68,0.15); color: #F87171; }
-
-        .fade-up { animation: fadeUp 0.5s ease-out; }
-        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-
-        .toast { animation: toastIn 0.4s ease-out, toastOut 0.4s ease-in 2.6s forwards; }
-        @keyframes toastIn { from { transform:translateX(110%); opacity:0; } to { transform:translateX(0); opacity:1; } }
-        @keyframes toastOut { from { transform:translateX(0); opacity:1; } to { transform:translateX(110%); opacity:0; } }
-
-        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-        .shake { animation: shake 0.35s ease; }
-
-        .empty-pulse { animation: emptyPulse 3s ease-in-out infinite; }
-        @keyframes emptyPulse { 0%,100%{opacity:0.4} 50%{opacity:0.7} }
-
-        .brand-text {
-            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 40%, #D97706 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+        *{font-family:'Inter',sans-serif}
+        body{background:#0C1222;min-height:100vh}
+        .glass{background:rgba(26,35,50,.7);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.06)}
+        .input-dark{background:rgba(12,18,34,.7);border:1px solid rgba(255,255,255,.09);color:#F8FAFC;transition:all .3s ease}
+        .input-dark:focus{outline:none;border-color:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.14)}
+        .input-dark::placeholder{color:#3E4A5C}
+        .stat-card{transition:transform .3s ease,box-shadow .3s ease}
+        .stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+        .bar-fill{transition:width .8s cubic-bezier(.22,1,.36,1)}
+        .table-row{transition:background .2s ease}
+        .table-row:hover{background:rgba(255,255,255,.03)}
+        .table-row.new-row{animation:rowFlash 1.5s ease-out}
+        @keyframes rowFlash{0%{background:rgba(245,158,11,.12)}100%{background:transparent}}
+        .del-btn{transition:all .2s ease}
+        .del-btn:hover{background:rgba(239,68,68,.15);color:#F87171}
+        .del-btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+        .fade-up{animation:fadeUp .5s ease-out}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        .toast{animation:toastIn .4s ease-out,toastOut .4s ease-in 2.6s forwards}
+        @keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @keyframes toastOut{from{transform:translateX(0);opacity:1}to{transform:translateX(110%);opacity:0}}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+        .shake{animation:shake .35s ease}
+        .empty-pulse{animation:emptyPulse 3s ease-in-out infinite}
+        @keyframes emptyPulse{0%,100%{opacity:.4}50%{opacity:.7}}
+        .brand-text{background:linear-gradient(135deg,#FBBF24 0%,#F59E0B 40%,#D97706 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .live-dot{width:7px;height:7px;border-radius:50%;background:#10B981;animation:livePulse 2s ease-in-out infinite}
+        @keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+        .offline-dot{width:7px;height:7px;border-radius:50%;background:#EF4444;animation:none}
+        .connecting-dot{width:7px;height:7px;border-radius:50%;background:#F59E0B;animation:none}
+        ::-webkit-scrollbar{width:6px;height:6px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:10px}
+        ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.15)}
     </style>
 </head>
 <body class="text-slate-50">
 
-    <!-- ═══════ LOGIN SCREEN ═══════ -->
     <div id="loginScreen" class="min-h-screen flex items-center justify-center px-5">
         <div class="w-full max-w-sm fade-up">
             <div class="text-center mb-8">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-amber-500/20">
-                    <svg class="w-7 h-7 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
-                    </svg>
+                    <svg class="w-7 h-7 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/></svg>
                 </div>
                 <h1 class="text-2xl font-bold mb-1">Admin Login</h1>
                 <p class="text-slate-500 text-sm">SolarSmartHome Dashboard</p>
             </div>
             <div class="glass rounded-2xl p-7" id="loginCard">
                 <label class="block text-sm font-medium text-slate-300 mb-2">Password</label>
-                <input type="password" id="passwordInput" placeholder="Enter admin password" class="input-dark w-full px-4 py-3 rounded-xl text-sm mb-1.5"
-                    onkeydown="if(event.key==='Enter') login()">
+                <input type="password" id="passwordInput" placeholder="Enter admin password" class="input-dark w-full px-4 py-3 rounded-xl text-sm mb-1.5" onkeydown="if(event.key==='Enter')login()">
                 <p class="text-red-400 text-xs mb-5 hidden" id="loginError">Incorrect password. Try again.</p>
-                <button onclick="login()" class="w-full py-3 rounded-xl text-sm font-bold text-[#0C1222] bg-gradient-to-r from-amber-400 to-amber-600 hover:shadow-lg hover:shadow-amber-500/25 hover:-translate-y-0.5 transition-all active:translate-y-0">
-                    Unlock Dashboard
-                </button>
+                <button onclick="login()" class="w-full py-3 rounded-xl text-sm font-bold text-[#0C1222] bg-gradient-to-r from-amber-400 to-amber-600 hover:shadow-lg hover:shadow-amber-500/25 hover:-translate-y-0.5 transition-all active:translate-y-0">Unlock Dashboard</button>
             </div>
-            <p class="text-center text-slate-600 text-[11px] mt-6">
-                <a href="index.html" class="hover:text-amber-400 transition-colors">← Back to Feedback Form</a>
-            </p>
+            <p class="text-center text-slate-600 text-[11px] mt-6"><a href="index.html" class="hover:text-amber-400 transition-colors">&larr; Back to Feedback Form</a></p>
         </div>
     </div>
 
-    <!-- ═══════ DASHBOARD ═══════ -->
     <div id="dashboard" class="hidden">
-
-        <!-- Nav -->
         <nav class="sticky top-0 z-50 bg-[#0C1222]/85 backdrop-blur-lg border-b border-white/5">
             <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
-                        <svg class="w-4 h-4 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
-                        </svg>
+                        <svg class="w-4 h-4 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/></svg>
                     </div>
                     <span class="font-bold text-sm"><span class="brand-text">SolarSmartHome</span> <span class="text-slate-500 font-normal">/ Admin</span></span>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
                     <a href="index.html" class="text-xs text-slate-500 hover:text-amber-400 transition-colors hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-white/5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Feedback Page
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>Feedback
                     </a>
                     <button onclick="logout()" class="text-xs text-slate-500 hover:text-red-400 transition-colors flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-white/5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Logout
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" stroke-linecap="round" stroke-linejoin="round"/></svg>Logout
                     </button>
                 </div>
             </div>
         </nav>
 
         <main class="max-w-7xl mx-auto px-6 py-8 fade-up">
-
-            <!-- Header -->
-            <div class="mb-8">
-                <h2 class="text-xl font-bold text-slate-100">Feedback Database</h2>
-                <p class="text-slate-500 text-sm mt-1">All submissions from the SolarSmartHome feedback form</p>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-100">Feedback Database</h2>
+                    <p class="text-slate-500 text-sm mt-1">Real-time data from Firebase Cloud</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="liveBadge" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                        <div class="connecting-dot" id="liveDot"></div>
+                        <span class="text-amber-400 text-xs font-medium" id="statusText">Connecting...</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Stats Row -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 <div class="stat-card glass rounded-xl p-5">
                     <div class="flex items-center gap-2 mb-3">
@@ -142,7 +120,7 @@
                         </div>
                         <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Avg Rating</span>
                     </div>
-                    <p class="text-2xl font-bold" id="statAvg">—</p>
+                    <p class="text-2xl font-bold" id="statAvg">&mdash;</p>
                 </div>
                 <div class="stat-card glass rounded-xl p-5">
                     <div class="flex items-center gap-2 mb-3">
@@ -151,7 +129,7 @@
                         </div>
                         <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">5-Star %</span>
                     </div>
-                    <p class="text-2xl font-bold" id="statFive">—</p>
+                    <p class="text-2xl font-bold" id="statFive">&mdash;</p>
                 </div>
                 <div class="stat-card glass rounded-xl p-5">
                     <div class="flex items-center gap-2 mb-3">
@@ -164,13 +142,11 @@
                 </div>
             </div>
 
-            <!-- Rating Distribution -->
             <div class="glass rounded-xl p-6 mb-8">
                 <h3 class="text-sm font-semibold text-slate-300 mb-5">Rating Distribution</h3>
                 <div class="space-y-3" id="ratingBars"></div>
             </div>
 
-            <!-- Search & Filter Bar -->
             <div class="flex flex-col sm:flex-row gap-3 mb-5">
                 <div class="relative flex-1">
                     <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -186,11 +162,11 @@
                 </select>
                 <select id="filterRating" class="input-dark px-4 py-2.5 rounded-xl text-sm appearance-none cursor-pointer min-w-[130px]" onchange="renderTable()">
                     <option value="All">All Ratings</option>
-                    <option value="5">★★★★★</option>
-                    <option value="4">★★★★☆</option>
-                    <option value="3">★★★☆☆</option>
-                    <option value="2">★★☆☆☆</option>
-                    <option value="1">★☆☆☆☆</option>
+                    <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733;</option>
+                    <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734;</option>
+                    <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734;</option>
+                    <option value="2">&#9733;&#9733;&#9734;&#9734;&#9734;</option>
+                    <option value="1">&#9733;&#9734;&#9734;&#9734;&#9734;</option>
                 </select>
                 <button onclick="exportCSV()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-white/10 text-slate-400 hover:text-amber-400 hover:border-amber-500/30 transition-all whitespace-nowrap" title="Export as CSV">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -198,7 +174,6 @@
                 </button>
             </div>
 
-            <!-- Feedback Table -->
             <div class="glass rounded-xl overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
@@ -217,128 +192,200 @@
                         <tbody id="tableBody"></tbody>
                     </table>
                 </div>
-                <!-- Empty State -->
                 <div id="emptyState" class="hidden py-16 text-center">
                     <div class="empty-pulse mb-4">
                         <svg class="w-12 h-12 text-slate-700 mx-auto" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </div>
                     <p class="text-slate-500 text-sm font-medium">No feedback yet</p>
-                    <p class="text-slate-600 text-xs mt-1">Feedback submitted on the SolarSmartHome form will appear here.</p>
+                    <p class="text-slate-600 text-xs mt-1">Submissions will appear here in real-time from Firebase.</p>
                 </div>
             </div>
 
-            <!-- Footer -->
             <div class="mt-10 text-center space-y-1">
-                <p class="text-slate-600 text-[11px]">SolarSmartHome · By <span class="text-slate-500 font-semibold">The Core Four</span> — Aashman · Prayag · Maanya · Erra</p>
+                <p class="text-slate-600 text-[11px]">SolarSmartHome &middot; By <span class="text-slate-500 font-semibold">The Core Four</span> &mdash; Aashman &middot; Prayag &middot; Maanya &middot; Erra</p>
                 <p class="text-slate-700 text-[10px] italic">Smarter Math. Smarter Homes. Cleaner Planet.</p>
             </div>
-
         </main>
     </div>
 
     <script>
-        const ADMIN_PASS = 'solaradmin';
+        var firebaseConfig = {
+            apiKey: "AIzaSyD8IsQliywM5dwdTheQfiu-XoxlebzhgNY",
+            authDomain: "solarsmarthome-f60e2.firebaseapp.com",
+            databaseURL: "https://solarsmarthome-f60e2-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "solarsmarthome-f60e2",
+            storageBucket: "solarsmarthome-f60e2.firebasestorage.app",
+            messagingSenderId: "710341885559",
+            appId: "1:710341885559:web:6be20f79bc35686b25d072"
+        };
+        firebase.initializeApp(firebaseConfig);
+        var db = firebase.database();
+        var ADMIN_PASS = 'solaradmin';
 
-        /* ── Auth ── */
+        var allData = [];
+        var knownIds = {};
+        var listenerAttached = false;
+
         function login() {
-            const pw = document.getElementById('passwordInput').value;
-            if (pw === ADMIN_PASS) {
+            if (document.getElementById('passwordInput').value === ADMIN_PASS) {
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('dashboard').classList.remove('hidden');
-                loadDashboard();
+                attachListener();
             } else {
-                const err = document.getElementById('loginError');
-                err.classList.remove('hidden');
-                const card = document.getElementById('loginCard');
+                document.getElementById('loginError').classList.remove('hidden');
+                var card = document.getElementById('loginCard');
                 card.classList.add('shake');
-                setTimeout(() => card.classList.remove('shake'), 400);
+                setTimeout(function() { card.classList.remove('shake'); }, 400);
                 document.getElementById('passwordInput').value = '';
             }
         }
+
         function logout() {
+            if (listenerAttached) db.ref('feedback').off();
+            listenerAttached = false;
+            allData = [];
+            knownIds = {};
             document.getElementById('dashboard').classList.add('hidden');
             document.getElementById('loginScreen').classList.remove('hidden');
             document.getElementById('passwordInput').value = '';
             document.getElementById('loginError').classList.add('hidden');
         }
 
-        /* ── Load Data ── */
-        function getData() { return JSON.parse(localStorage.getItem('solar_feedback') || '[]'); }
+        function attachListener() {
+            if (listenerAttached) return;
+            listenerAttached = true;
+            setConnectionStatus('connecting');
 
-        function loadDashboard() {
-            const data = getData();
-            updateStats(data);
-            updateRatingBars(data);
-            renderTable();
+            db.ref('.info/connected').on('value', function(snap) {
+                setConnectionStatus(snap.val() ? 'live' : 'offline');
+            });
+
+            db.ref('feedback').on('value', function(snapshot) {
+                var raw = snapshot.val();
+                var data = [];
+                if (raw) {
+                    var keys = Object.keys(raw);
+                    for (var i = 0; i < keys.length; i++) {
+                        var key = keys[i];
+                        var item = raw[key];
+                        item.id = key;
+                        data.push(item);
+                    }
+                    data.sort(function(a, b) {
+                        var da = a.date ? new Date(a.date).getTime() : 0;
+                        var db2 = b.date ? new Date(b.date).getTime() : 0;
+                        return db2 - da;
+                    });
+                }
+                allData = data;
+                updateStats(data);
+                updateRatingBars(data);
+                renderTable();
+            }, function(error) {
+                console.error('Firebase read error:', error);
+                setConnectionStatus('offline');
+            });
         }
 
-        /* ── Stats ── */
+        function setConnectionStatus(status) {
+            var dot = document.getElementById('liveDot');
+            var text = document.getElementById('statusText');
+            var badge = document.getElementById('liveBadge');
+            if (status === 'live') {
+                dot.className = 'live-dot';
+                text.textContent = 'Live';
+                text.className = 'text-emerald-400 text-xs font-medium';
+                badge.className = 'flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20';
+            } else if (status === 'offline') {
+                dot.className = 'offline-dot';
+                text.textContent = 'Offline';
+                text.className = 'text-red-400 text-xs font-medium';
+                badge.className = 'flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20';
+            } else {
+                dot.className = 'connecting-dot';
+                text.textContent = 'Connecting...';
+                text.className = 'text-amber-400 text-xs font-medium';
+                badge.className = 'flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20';
+            }
+        }
+
         function updateStats(data) {
             document.getElementById('statTotal').textContent = data.length;
-
             if (data.length) {
-                const avg = (data.reduce((s, d) => s + d.rating, 0) / data.length).toFixed(1);
-                document.getElementById('statAvg').textContent = avg;
-                const fiveCount = data.filter(d => d.rating === 5).length;
+                var sum = 0;
+                for (var i = 0; i < data.length; i++) sum += (data[i].rating || 0);
+                document.getElementById('statAvg').textContent = (sum / data.length).toFixed(1);
+                var fiveCount = 0;
+                for (var j = 0; j < data.length; j++) { if (data[j].rating === 5) fiveCount++; }
                 document.getElementById('statFive').textContent = Math.round((fiveCount / data.length) * 100) + '%';
             } else {
-                document.getElementById('statAvg').textContent = '—';
-                document.getElementById('statFive').textContent = '—';
+                document.getElementById('statAvg').innerHTML = '&mdash;';
+                document.getElementById('statFive').innerHTML = '&mdash;';
             }
-
-            const now = new Date();
-            const thisMonth = data.filter(d => {
-                const dt = new Date(d.date);
-                return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
-            }).length;
+            var now = new Date();
+            var thisMonth = 0;
+            for (var k = 0; k < data.length; k++) {
+                var dt = new Date(data[k].date);
+                if (dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear()) thisMonth++;
+            }
             document.getElementById('statMonth').textContent = thisMonth;
         }
 
-        /* ── Rating Bars ── */
         function updateRatingBars(data) {
-            const counts = [0, 0, 0, 0, 0];
-            data.forEach(d => counts[d.rating - 1]++);
-            const max = Math.max(...counts, 1);
-            const box = document.getElementById('ratingBars');
+            var counts = [0, 0, 0, 0, 0];
+            for (var i = 0; i < data.length; i++) {
+                var r = data[i].rating;
+                if (r >= 1 && r <= 5) counts[r - 1]++;
+            }
+            var max = Math.max(counts[0], counts[1], counts[2], counts[3], counts[4], 1);
+            var box = document.getElementById('ratingBars');
             box.innerHTML = '';
-
-            for (let i = 5; i >= 1; i--) {
-                const pct = (counts[i - 1] / max) * 100;
-                const row = document.createElement('div');
+            for (var j = 5; j >= 1; j--) {
+                var pct = (counts[j - 1] / max) * 100;
+                var row = document.createElement('div');
                 row.className = 'flex items-center gap-3';
-                row.innerHTML = `
-                    <span class="text-xs text-slate-400 w-6 text-right font-medium">${i} ★</span>
-                    <div class="flex-1 h-2.5 rounded-full bg-white/5 overflow-hidden">
-                        <div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400" style="width:${pct}%"></div>
-                    </div>
-                    <span class="text-xs text-slate-500 w-8 font-medium">${counts[i - 1]}</span>
-                `;
+                row.innerHTML = '<span class="text-xs text-slate-400 w-6 text-right font-medium">' + j + ' &#9733;</span>' +
+                    '<div class="flex-1 h-2.5 rounded-full bg-white/5 overflow-hidden"><div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400" style="width:' + pct + '%"></div></div>' +
+                    '<span class="text-xs text-slate-500 w-8 font-medium">' + counts[j - 1] + '</span>';
                 box.appendChild(row);
             }
         }
 
-        /* ── Category Badge Colors ── */
-        const catColors = {
+        var catColors = {
             'General Feedback': 'bg-slate-500/15 text-slate-400 border-slate-500/20',
             'Calculation Accuracy': 'bg-blue-500/15 text-blue-400 border-blue-500/20',
             'UI & Design': 'bg-purple-500/15 text-purple-400 border-purple-500/20',
             'Suggestion': 'bg-amber-500/15 text-amber-400 border-amber-500/20',
-            'Bug Report': 'bg-red-500/15 text-red-400 border-red-500/20',
+            'Bug Report': 'bg-red-500/15 text-red-400 border-red-500/20'
         };
 
-        /* ── Render Table ── */
+        function escHTML(str) {
+            var div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
         function renderTable() {
-            let data = getData();
-            const search = document.getElementById('searchInput').value.toLowerCase();
-            const catFilter = document.getElementById('filterCategory').value;
-            const rateFilter = document.getElementById('filterRating').value;
+            var data = allData.slice();
+            var search = document.getElementById('searchInput').value.toLowerCase();
+            var catFilter = document.getElementById('filterCategory').value;
+            var rateFilter = document.getElementById('filterRating').value;
 
-            if (search) data = data.filter(d => d.name.toLowerCase().includes(search) || d.feedback.toLowerCase().includes(search));
-            if (catFilter !== 'All') data = data.filter(d => d.category === catFilter);
-            if (rateFilter !== 'All') data = data.filter(d => d.rating === parseInt(rateFilter));
+            if (search) {
+                data = data.filter(function(d) {
+                    return (d.name || '').toLowerCase().indexOf(search) !== -1 || (d.feedback || '').toLowerCase().indexOf(search) !== -1;
+                });
+            }
+            if (catFilter !== 'All') {
+                data = data.filter(function(d) { return d.category === catFilter; });
+            }
+            if (rateFilter !== 'All') {
+                var rv = parseInt(rateFilter);
+                data = data.filter(function(d) { return d.rating === rv; });
+            }
 
-            const tbody = document.getElementById('tableBody');
-            const empty = document.getElementById('emptyState');
+            var tbody = document.getElementById('tableBody');
+            var empty = document.getElementById('emptyState');
 
             if (!data.length) {
                 tbody.innerHTML = '';
@@ -347,75 +394,82 @@
             }
             empty.classList.add('hidden');
 
-            tbody.innerHTML = data.map((d, idx) => {
-                const stars = '★'.repeat(d.rating) + '☆'.repeat(5 - d.rating);
-                const badge = catColors[d.category] || 'bg-slate-500/15 text-slate-400 border-slate-500/20';
-                const date = new Date(d.date);
-                const dateStr = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-                const shortFb = d.feedback.length > 60 ? d.feedback.slice(0, 60) + '…' : d.feedback;
+            var html = '';
+            for (var i = 0; i < data.length; i++) {
+                var d = data[i];
+                var r = d.rating || 0;
+                var stars = '';
+                for (var s = 0; s < 5; s++) stars += s < r ? '&#9733;' : '&#9734;';
+                var badge = catColors[d.category] || 'bg-slate-500/15 text-slate-400 border-slate-500/20';
+                var date = d.date ? new Date(d.date) : null;
+                var dateStr = date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '&mdash;';
+                var fb = d.feedback || '';
+                var shortFb = fb.length > 60 ? fb.slice(0, 60) + '&hellip;' : fb;
+                var isNew = !knownIds[d.id];
+                var safeId = (d.id || '').replace(/'/g, "\\'");
 
-                return `<tr class="table-row border-b border-white/[0.03]">
-                    <td class="px-5 py-3.5 text-slate-500 text-xs font-medium">${data.length - idx}</td>
-                    <td class="px-5 py-3.5 font-medium text-slate-200 whitespace-nowrap">${escHTML(d.name)}</td>
-                    <td class="px-5 py-3.5 text-slate-500 text-xs hidden md:table-cell">${d.email === 'N/A' ? '<span class="text-slate-600">—</span>' : escHTML(d.email)}</td>
-                    <td class="px-5 py-3.5"><span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium border ${badge}">${d.category}</span></td>
-                    <td class="px-5 py-3.5 text-amber-400 text-sm tracking-wide whitespace-nowrap">${stars}</td>
-                    <td class="px-5 py-3.5 text-slate-400 text-xs max-w-[200px] leading-relaxed" title="${escHTML(d.feedback)}">${escHTML(shortFb)}</td>
-                    <td class="px-5 py-3.5 text-slate-500 text-xs whitespace-nowrap hidden lg:table-cell">${dateStr}</td>
-                    <td class="px-5 py-3.5">
-                        <button onclick="deleteEntry(${d.id})" class="del-btn p-1.5 rounded-lg text-slate-600" title="Delete">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        </button>
-                    </td>
-                </tr>`;
-            }).join('');
+                html += '<tr class="table-row border-b border-white/[0.03] ' + (isNew ? 'new-row' : '') + '">' +
+                    '<td class="px-5 py-3.5 text-slate-500 text-xs font-medium">' + (data.length - i) + '</td>' +
+                    '<td class="px-5 py-3.5 font-medium text-slate-200 whitespace-nowrap">' + escHTML(d.name) + '</td>' +
+                    '<td class="px-5 py-3.5 text-slate-500 text-xs hidden md:table-cell">' + (!d.email || d.email === 'N/A' ? '<span class="text-slate-600">&mdash;</span>' : escHTML(d.email)) + '</td>' +
+                    '<td class="px-5 py-3.5"><span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium border ' + badge + '">' + escHTML(d.category) + '</span></td>' +
+                    '<td class="px-5 py-3.5 text-amber-400 text-sm tracking-wide whitespace-nowrap">' + stars + '</td>' +
+                    '<td class="px-5 py-3.5 text-slate-400 text-xs max-w-[200px] leading-relaxed" title="' + escHTML(fb) + '">' + escHTML(shortFb) + '</td>' +
+                    '<td class="px-5 py-3.5 text-slate-500 text-xs whitespace-nowrap hidden lg:table-cell">' + dateStr + '</td>' +
+                    '<td class="px-5 py-3.5"><button onclick="deleteEntry(\'' + safeId + '\')" class="del-btn p-1.5 rounded-lg text-slate-600" title="Delete"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>' +
+                    '</tr>';
+            }
+            tbody.innerHTML = html;
+
+            for (var j = 0; j < data.length; j++) {
+                knownIds[data[j].id] = true;
+            }
         }
 
-        function escHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        /* ── Delete ── */
         function deleteEntry(id) {
-            let data = getData();
-            data = data.filter(d => d.id !== id);
-            localStorage.setItem('solar_feedback', JSON.stringify(data));
-            loadDashboard();
-            toast('Entry deleted', 'error');
+            db.ref('feedback/' + id).remove().then(function() {
+                delete knownIds[id];
+                toast('Entry deleted from cloud', 'success');
+            }).catch(function(error) {
+                console.error('Delete error:', error);
+                toast('Failed to delete', 'error');
+            });
         }
 
-        /* ── Export CSV ── */
         function exportCSV() {
-            const data = getData();
-            if (!data.length) { toast('No data to export', 'error'); return; }
-            const headers = ['Name', 'Email', 'Category', 'Rating', 'Feedback', 'Date'];
-            const rows = data.map(d => [
-                `"${d.name}"`, `"${d.email}"`, `"${d.category}"`, d.rating,
-                `"${d.feedback.replace(/"/g, '""')}"`,
-                `"${new Date(d.date).toLocaleString('en-IN')}"`
-            ]);
-            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const a = document.createElement('a');
+            if (!allData.length) { toast('No data to export', 'error'); return; }
+            var headers = ['Name', 'Email', 'Category', 'Rating', 'Feedback', 'Date'];
+            var rows = [];
+            for (var i = 0; i < allData.length; i++) {
+                var d = allData[i];
+                rows.push([
+                    '"' + (d.name || '').replace(/"/g, '""') + '"',
+                    '"' + (d.email || '').replace(/"/g, '""') + '"',
+                    '"' + (d.category || '').replace(/"/g, '""') + '"',
+                    d.rating || 0,
+                    '"' + (d.feedback || '').replace(/"/g, '""') + '"',
+                    '"' + (d.date ? new Date(d.date).toLocaleString('en-IN') : '') + '"'
+                ].join(','));
+            }
+            var csv = headers.join(',') + '\n' + rows.join('\n');
+            var blob = new Blob([csv], { type: 'text/csv' });
+            var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `solarsmart_home_feedback_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = 'solarsmarthome_feedback_' + new Date().toISOString().slice(0, 10) + '.csv';
             a.click();
-            toast('CSV exported!', 'success');
+            toast('CSV downloaded!', 'success');
         }
 
-        /* ── Toast ── */
         function toast(msg, type) {
-            const t = document.createElement('div');
-            const cls = type === 'success' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-red-500/15 border-red-500/30 text-red-400';
-            const ico = type === 'success'
+            var t = document.createElement('div');
+            var cls = type === 'success' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-red-500/15 border-red-500/30 text-red-400';
+            var ico = type === 'success'
                 ? '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-                : '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-            t.className = `toast fixed top-20 right-5 z-[999] flex items-center gap-3 px-5 py-3 rounded-xl border backdrop-blur-lg ${cls} text-sm font-medium shadow-lg`;
-            t.innerHTML = `${ico}<span>${msg}</span>`;
+                : '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            t.className = 'toast fixed top-20 right-5 z-[999] flex items-center gap-3 px-5 py-3 rounded-xl border backdrop-blur-lg ' + cls + ' text-sm font-medium shadow-lg';
+            t.innerHTML = ico + '<span>' + msg + '</span>';
             document.body.appendChild(t);
-            setTimeout(() => t.remove(), 3200);
+            setTimeout(function() { t.remove(); }, 3200);
         }
     </script>
 </body>
