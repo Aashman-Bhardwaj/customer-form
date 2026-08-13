@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Smart Home | Feedback</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { inter: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #0C1222; min-height: 100vh; }
+
+        .sun-glow {
+            position: fixed; top: -180px; right: -120px;
+            width: 550px; height: 550px;
+            background: radial-gradient(circle, rgba(251,191,36,0.13) 0%, rgba(251,191,36,0.04) 45%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+            animation: sunPulse 6s ease-in-out infinite;
+        }
+        .sun-glow-2 {
+            position: fixed; bottom: -220px; left: -160px;
+            width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(245,158,11,0.07) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+            animation: sunPulse 8s ease-in-out infinite reverse;
+        }
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.18); opacity: 0.65; }
+        }
+
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .glass-card {
+            background: rgba(26, 35, 50, 0.75);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .input-field {
+            background: rgba(12, 18, 34, 0.7);
+            border: 1px solid rgba(255,255,255,0.09);
+            color: #F8FAFC;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #F59E0B;
+            box-shadow: 0 0 0 3px rgba(245,158,11,0.14);
+        }
+        .input-field::placeholder { color: #3E4A5C; }
+        .input-field.error {
+            border-color: #EF4444;
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.14);
+        }
+        select option { background: #1A2332; color: #F8FAFC; }
+
+        .star-btn { cursor: pointer; transition: all 0.2s ease; padding: 4px; }
+        .star-btn:hover { transform: scale(1.25); }
+        .star-btn.filled svg { filter: drop-shadow(0 0 8px rgba(251,191,36,0.45)); }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(245,158,11,0.3);
+        }
+        .submit-btn:active { transform: translateY(0); }
+
+        .toast {
+            animation: toastIn 0.4s ease-out, toastOut 0.4s ease-in 2.6s forwards;
+        }
+        @keyframes toastIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(110%); opacity: 0; } }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-up { animation: fadeUp 0.65s ease-out; }
+
+        @keyframes successPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-pop { animation: successPop 0.55s ease-out; }
+
+        .checkmark-circle {
+            animation: drawCircle 0.4s ease-out forwards;
+            stroke-dasharray: 166; stroke-dashoffset: 166;
+        }
+        .checkmark-check {
+            animation: drawCheck 0.3s 0.35s ease-out forwards;
+            stroke-dasharray: 48; stroke-dashoffset: 48;
+        }
+        @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+    </style>
+</head>
+<body class="grid-bg text-slate-50">
+    <div class="sun-glow"></div>
+    <div class="sun-glow-2"></div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#0C1222]/80 backdrop-blur-lg border-b border-white/5">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:shadow-amber-500/30 transition-shadow">
+                    <svg class="w-5 h-5 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-base tracking-tight">Solar Smart Home</span>
+            </a>
+            <a href="admin.html" class="text-xs text-slate-500 hover:text-amber-400 transition-colors flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-white/5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Admin
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="pt-32 pb-20 px-5">
+        <div class="max-w-lg mx-auto fade-up">
+
+            <!-- Header -->
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] font-semibold tracking-wide uppercase mb-5">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    Project Feedback
+                </div>
+                <h1 class="text-3xl md:text-4xl font-extrabold mb-3 leading-tight">
+                    We'd Love Your<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500">Feedback</span>
+                </h1>
+                <p class="text-slate-400 text-sm leading-relaxed max-w-sm mx-auto">
+                    Help <strong class="text-slate-300">The Core Four</strong> improve Solar Smart Home. Your thoughts really matter!
+                </p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="glass-card rounded-2xl p-7 md:p-8" id="formCard">
+
+                <!-- Name -->
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Your Name <span class="text-amber-500">*</span></label>
+                    <input type="text" id="nameInput" placeholder="e.g. Rahul Sharma" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+                    <p class="text-red-400 text-xs mt-1.5 hidden" id="nameError">Please enter your name</p>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Email <span class="text-slate-600 font-normal text-xs">(optional)</span></label>
+                    <input type="email" id="emailInput" placeholder="you@example.com" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+                </div>
+
+                <!-- Category -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Category</label>
+                    <div class="relative">
+                        <select id="categoryInput" class="input-field w-full px-4 py-3 rounded-xl text-sm appearance-none cursor-pointer pr-10">
+                            <option value="General Feedback">General Feedback</option>
+                            <option value="Calculation Accuracy">Calculation Accuracy</option>
+                            <option value="UI & Design">UI & Design</option>
+                            <option value="Suggestion">Suggestion</option>
+                            <option value="Bug Report">Bug Report</option>
+                        </select>
+                        <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                </div>
+
+                <!-- Star Rating -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-300 mb-3">Rating <span class="text-amber-500">*</span></label>
+                    <div class="flex items-center gap-3">
+                        <div class="flex gap-1" id="starBox"></div>
+                        <span class="text-sm font-medium text-slate-600 transition-all duration-300 min-w-[80px]" id="ratingLabel"></span>
+                    </div>
+                    <p class="text-red-400 text-xs mt-1.5 hidden" id="ratingError">Please select a rating</p>
+                </div>
+
+                <!-- Feedback Text -->
+                <div class="mb-7">
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Your Feedback <span class="text-amber-500">*</span></label>
+                    <textarea id="feedbackInput" rows="4" placeholder="Tell us what you think about Solar Smart Home..." class="input-field w-full px-4 py-3 rounded-xl text-sm resize-none leading-relaxed"></textarea>
+                    <div class="flex justify-between items-start mt-1.5">
+                        <p class="text-red-400 text-xs hidden" id="feedbackError">Please write your feedback</p>
+                        <p class="text-[11px] text-slate-600 ml-auto" id="charCount">0 / 500</p>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="button" onclick="submitFeedback()" class="submit-btn w-full py-3.5 rounded-xl text-sm font-bold text-[#0C1222] flex items-center justify-center gap-2 tracking-wide">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Submit Feedback
+                </button>
+            </div>
+
+            <!-- Success State -->
+            <div class="glass-card rounded-2xl p-10 text-center hidden" id="successCard">
+                <div class="success-pop">
+                    <div class="w-20 h-20 rounded-full bg-emerald-500/10 border-2 border-emerald-500/25 flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-10 h-10" viewBox="0 0 52 52">
+                            <circle class="checkmark-circle" cx="26" cy="26" r="24" fill="none" stroke="#10B981" stroke-width="2.5"/>
+                            <path class="checkmark-check" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7.8 7.8L38 17"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">Thank You!</h2>
+                    <p class="text-slate-400 text-sm mb-7 leading-relaxed max-w-xs mx-auto">Your feedback has been submitted successfully.<br>We truly appreciate your input!</p>
+                    <button onclick="resetForm()" class="text-amber-400 text-sm font-semibold hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 group">
+                        Submit another feedback
+                        <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14m-7-7l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-12 text-center space-y-1.5">
+                <p class="text-slate-500 text-xs">By <span class="text-slate-400 font-semibold">The Core Four</span> — Aashman · Prayag · Maanya · Erra</p>
+                <p class="text-slate-600 text-[11px]">Grade VII · Mathematics Project-Based Learning</p>
+                <p class="text-slate-700 text-[10px] mt-2 italic">Smarter Math. Smarter Homes. Cleaner Planet.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /* ── Star Rating ── */
+        let currentRating = 0;
+        const starBox = document.getElementById('starBox');
+        const ratingLabel = document.getElementById('ratingLabel');
+        const labels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+
+        for (let i = 1; i <= 5; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'star-btn';
+            btn.dataset.val = i;
+            btn.innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+            btn.addEventListener('mouseenter', () => paintStars(i));
+            btn.addEventListener('mouseleave', () => paintStars(currentRating));
+            btn.addEventListener('click', () => {
+                currentRating = i;
+                paintStars(i);
+                document.getElementById('ratingError').classList.add('hidden');
+            });
+            starBox.appendChild(btn);
+        }
+
+        function paintStars(n) {
+            starBox.querySelectorAll('.star-btn').forEach((s, idx) => {
+                const svg = s.querySelector('svg');
+                if (idx < n) {
+                    svg.setAttribute('fill', '#FBBF24');
+                    svg.setAttribute('stroke', '#FBBF24');
+                    s.classList.add('filled');
+                } else {
+                    svg.setAttribute('fill', 'none');
+                    svg.setAttribute('stroke', '#334155');
+                    s.classList.remove('filled');
+                }
+            });
+            ratingLabel.textContent = labels[n] || '';
+            ratingLabel.className = `text-sm font-medium transition-all duration-300 min-w-[80px] ${n ? 'text-amber-400' : 'text-slate-600'}`;
+        }
+
+        /* ── Char Counter ── */
+        const fbInput = document.getElementById('feedbackInput');
+        const charEl = document.getElementById('charCount');
+        fbInput.addEventListener('input', () => {
+            if (fbInput.value.length > 500) fbInput.value = fbInput.value.slice(0, 500);
+            const len = fbInput.value.length;
+            charEl.textContent = `${len} / 500`;
+            charEl.className = `text-[11px] ml-auto ${len >= 460 ? 'text-amber-400' : 'text-slate-600'}`;
+            if (len > 0) document.getElementById('feedbackError').classList.add('hidden');
+        });
+
+        /* ── Clear errors on type ── */
+        document.getElementById('nameInput').addEventListener('input', function () {
+            if (this.value.trim()) { this.classList.remove('error'); document.getElementById('nameError').classList.add('hidden'); }
+        });
+
+        /* ── Submit ── */
+        function submitFeedback() {
+            const name = document.getElementById('nameInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+            const category = document.getElementById('categoryInput').value;
+            const feedback = fbInput.value.trim();
+            let err = false;
+
+            if (!name) { document.getElementById('nameInput').classList.add('error'); document.getElementById('nameError').classList.remove('hidden'); err = true; }
+            if (!currentRating) { document.getElementById('ratingError').classList.remove('hidden'); err = true; }
+            if (!feedback) { document.getElementById('feedbackError').classList.remove('hidden'); err = true; }
+            if (err) return;
+
+            const entry = { id: Date.now(), name, email: email || 'N/A', category, rating: currentRating, feedback, date: new Date().toISOString() };
+            const data = JSON.parse(localStorage.getItem('solar_feedback') || '[]');
+            data.unshift(entry);
+            localStorage.setItem('solar_feedback', JSON.stringify(data));
+
+            document.getElementById('formCard').classList.add('hidden');
+            const sc = document.getElementById('successCard');
+            sc.classList.remove('hidden');
+            toast('Feedback submitted successfully!', 'success');
+        }
+
+        function resetForm() {
+            document.getElementById('nameInput').value = '';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('categoryInput').value = 'General Feedback';
+            fbInput.value = '';
+            charEl.textContent = '0 / 500';
+            currentRating = 0;
+            paintStars(0);
+            document.getElementById('formCard').classList.remove('hidden');
+            document.getElementById('successCard').classList.add('hidden');
+        }
+
+        /* ── Toast ── */
+        function toast(msg, type) {
+            const t = document.createElement('div');
+            const cls = type === 'success' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-red-500/15 border-red-500/30 text-red-400';
+            const ico = type === 'success'
+                ? '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                : '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            t.className = `toast fixed top-20 right-5 z-[999] flex items-center gap-3 px-5 py-3 rounded-xl border backdrop-blur-lg ${cls} text-sm font-medium shadow-lg`;
+            t.innerHTML = `${ico}<span>${msg}</span>`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+    </script>
+</body>
+</html>

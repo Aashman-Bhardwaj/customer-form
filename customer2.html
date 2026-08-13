@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Smart Home | Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { inter: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #0C1222; min-height: 100vh; }
+
+        .glass { background: rgba(26,35,50,0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.06); }
+        .input-dark {
+            background: rgba(12,18,34,0.7); border: 1px solid rgba(255,255,255,0.09);
+            color: #F8FAFC; transition: all 0.3s ease;
+        }
+        .input-dark:focus { outline: none; border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,0.14); }
+        .input-dark::placeholder { color: #3E4A5C; }
+
+        .stat-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+
+        .bar-fill { transition: width 0.8s cubic-bezier(0.22,1,0.36,1); }
+
+        .table-row { transition: background 0.2s ease; }
+        .table-row:hover { background: rgba(255,255,255,0.03); }
+
+        .del-btn { transition: all 0.2s ease; }
+        .del-btn:hover { background: rgba(239,68,68,0.15); color: #F87171; }
+
+        .fade-up { animation: fadeUp 0.5s ease-out; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+        .toast { animation: toastIn 0.4s ease-out, toastOut 0.4s ease-in 2.6s forwards; }
+        @keyframes toastIn { from { transform:translateX(110%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+        @keyframes toastOut { from { transform:translateX(0); opacity:1; } to { transform:translateX(110%); opacity:0; } }
+
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+        .shake { animation: shake 0.35s ease; }
+
+        .empty-pulse { animation: emptyPulse 3s ease-in-out infinite; }
+        @keyframes emptyPulse { 0%,100%{opacity:0.4} 50%{opacity:0.7} }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+    </style>
+</head>
+<body class="text-slate-50">
+
+    <!-- ═══════ LOGIN SCREEN ═══════ -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center px-5">
+        <div class="w-full max-w-sm fade-up">
+            <div class="text-center mb-8">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-amber-500/20">
+                    <svg class="w-7 h-7 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold mb-1">Admin Login</h1>
+                <p class="text-slate-500 text-sm">Solar Smart Home Dashboard</p>
+            </div>
+            <div class="glass rounded-2xl p-7" id="loginCard">
+                <label class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                <input type="password" id="passwordInput" placeholder="Enter admin password" class="input-dark w-full px-4 py-3 rounded-xl text-sm mb-1.5"
+                    onkeydown="if(event.key==='Enter') login()">
+                <p class="text-red-400 text-xs mb-5 hidden" id="loginError">Incorrect password. Try again.</p>
+                <button onclick="login()" class="w-full py-3 rounded-xl text-sm font-bold text-[#0C1222] bg-gradient-to-r from-amber-400 to-amber-600 hover:shadow-lg hover:shadow-amber-500/25 hover:-translate-y-0.5 transition-all active:translate-y-0">
+                    Unlock Dashboard
+                </button>
+            </div>
+            <p class="text-center text-slate-600 text-[11px] mt-6">
+                <a href="index.html" class="hover:text-amber-400 transition-colors">← Back to Feedback Form</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══════ DASHBOARD ═══════ -->
+    <div id="dashboard" class="hidden">
+
+        <!-- Nav -->
+        <nav class="sticky top-0 z-50 bg-[#0C1222]/85 backdrop-blur-lg border-b border-white/5">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
+                        <svg class="w-4.5 h-4.5 text-[#0C1222]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-sm">Admin Panel</span>
+                    <span class="text-slate-600 text-xs hidden sm:inline">/ Solar Smart Home</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="text-xs text-slate-500 hover:text-amber-400 transition-colors hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-white/5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Feedback Page
+                    </a>
+                    <button onclick="logout()" class="text-xs text-slate-500 hover:text-red-400 transition-colors flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-white/5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-6 py-8 fade-up">
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card glass rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Total</span>
+                    </div>
+                    <p class="text-2xl font-bold" id="statTotal">0</p>
+                </div>
+                <div class="stat-card glass rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Avg Rating</span>
+                    </div>
+                    <p class="text-2xl font-bold" id="statAvg">—</p>
+                </div>
+                <div class="stat-card glass rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">5-Star %</span>
+                    </div>
+                    <p class="text-2xl font-bold" id="statFive">—</p>
+                </div>
+                <div class="stat-card glass rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/><line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/></svg>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">This Month</span>
+                    </div>
+                    <p class="text-2xl font-bold" id="statMonth">0</p>
+                </div>
+            </div>
+
+            <!-- Rating Distribution -->
+            <div class="glass rounded-xl p-6 mb-8">
+                <h3 class="text-sm font-semibold text-slate-300 mb-5">Rating Distribution</h3>
+                <div class="space-y-3" id="ratingBars"></div>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="flex flex-col sm:flex-row gap-3 mb-5">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <input type="text" id="searchInput" placeholder="Search by name or feedback..." class="input-dark w-full pl-10 pr-4 py-2.5 rounded-xl text-sm" oninput="renderTable()">
+                </div>
+                <select id="filterCategory" class="input-dark px-4 py-2.5 rounded-xl text-sm appearance-none cursor-pointer min-w-[180px]" onchange="renderTable()">
+                    <option value="All">All Categories</option>
+                    <option value="General Feedback">General Feedback</option>
+                    <option value="Calculation Accuracy">Calculation Accuracy</option>
+                    <option value="UI & Design">UI & Design</option>
+                    <option value="Suggestion">Suggestion</option>
+                    <option value="Bug Report">Bug Report</option>
+                </select>
+                <select id="filterRating" class="input-dark px-4 py-2.5 rounded-xl text-sm appearance-none cursor-pointer min-w-[130px]" onchange="renderTable()">
+                    <option value="All">All Ratings</option>
+                    <option value="5">★★★★★</option>
+                    <option value="4">★★★★☆</option>
+                    <option value="3">★★★☆☆</option>
+                    <option value="2">★★☆☆☆</option>
+                    <option value="1">★☆☆☆☆</option>
+                </select>
+                <button onclick="exportCSV()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-white/10 text-slate-400 hover:text-amber-400 hover:border-amber-500/30 transition-all whitespace-nowrap" title="Export as CSV">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="hidden sm:inline">Export</span>
+                </button>
+            </div>
+
+            <!-- Feedback Table -->
+            <div class="glass rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-white/5">
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">#</th>
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Name</th>
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider hidden md:table-cell">Email</th>
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Category</th>
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Rating</th>
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Feedback</th>
+                                <th class="text-left px-5 py-3.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider hidden lg:table-cell">Date</th>
+                                <th class="px-5 py-3.5"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden py-16 text-center">
+                    <div class="empty-pulse mb-4">
+                        <svg class="w-12 h-12 text-slate-700 mx-auto" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <p class="text-slate-500 text-sm font-medium">No feedback yet</p>
+                    <p class="text-slate-600 text-xs mt-1">Feedback submitted on the form will appear here.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const ADMIN_PASS = 'solaradmin';
+
+        /* ── Auth ── */
+        function login() {
+            const pw = document.getElementById('passwordInput').value;
+            if (pw === ADMIN_PASS) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                loadDashboard();
+            } else {
+                const err = document.getElementById('loginError');
+                err.classList.remove('hidden');
+                const card = document.getElementById('loginCard');
+                card.classList.add('shake');
+                setTimeout(() => card.classList.remove('shake'), 400);
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+        function logout() {
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        /* ── Load Data ── */
+        function getData() { return JSON.parse(localStorage.getItem('solar_feedback') || '[]'); }
+
+        function loadDashboard() {
+            const data = getData();
+            updateStats(data);
+            updateRatingBars(data);
+            renderTable();
+        }
+
+        /* ── Stats ── */
+        function updateStats(data) {
+            document.getElementById('statTotal').textContent = data.length;
+
+            if (data.length) {
+                const avg = (data.reduce((s, d) => s + d.rating, 0) / data.length).toFixed(1);
+                document.getElementById('statAvg').textContent = avg;
+                const fiveCount = data.filter(d => d.rating === 5).length;
+                document.getElementById('statFive').textContent = Math.round((fiveCount / data.length) * 100) + '%';
+            } else {
+                document.getElementById('statAvg').textContent = '—';
+                document.getElementById('statFive').textContent = '—';
+            }
+
+            const now = new Date();
+            const thisMonth = data.filter(d => {
+                const dt = new Date(d.date);
+                return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+            }).length;
+            document.getElementById('statMonth').textContent = thisMonth;
+        }
+
+        /* ── Rating Bars ── */
+        function updateRatingBars(data) {
+            const counts = [0, 0, 0, 0, 0];
+            data.forEach(d => counts[d.rating - 1]++);
+            const max = Math.max(...counts, 1);
+            const box = document.getElementById('ratingBars');
+            box.innerHTML = '';
+
+            for (let i = 5; i >= 1; i--) {
+                const pct = (counts[i - 1] / max) * 100;
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3';
+                row.innerHTML = `
+                    <span class="text-xs text-slate-400 w-6 text-right font-medium">${i} ★</span>
+                    <div class="flex-1 h-2.5 rounded-full bg-white/5 overflow-hidden">
+                        <div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400" style="width:${pct}%"></div>
+                    </div>
+                    <span class="text-xs text-slate-500 w-8 font-medium">${counts[i - 1]}</span>
+                `;
+                box.appendChild(row);
+            }
+        }
+
+        /* ── Category Badge Colors ── */
+        const catColors = {
+            'General Feedback': 'bg-slate-500/15 text-slate-400 border-slate-500/20',
+            'Calculation Accuracy': 'bg-blue-500/15 text-blue-400 border-blue-500/20',
+            'UI & Design': 'bg-purple-500/15 text-purple-400 border-purple-500/20',
+            'Suggestion': 'bg-amber-500/15 text-amber-400 border-amber-500/20',
+            'Bug Report': 'bg-red-500/15 text-red-400 border-red-500/20',
+        };
+
+        /* ── Render Table ── */
+        function renderTable() {
+            let data = getData();
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const catFilter = document.getElementById('filterCategory').value;
+            const rateFilter = document.getElementById('filterRating').value;
+
+            if (search) data = data.filter(d => d.name.toLowerCase().includes(search) || d.feedback.toLowerCase().includes(search));
+            if (catFilter !== 'All') data = data.filter(d => d.category === catFilter);
+            if (rateFilter !== 'All') data = data.filter(d => d.rating === parseInt(rateFilter));
+
+            const tbody = document.getElementById('tableBody');
+            const empty = document.getElementById('emptyState');
+
+            if (!data.length) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = data.map((d, idx) => {
+                const stars = '★'.repeat(d.rating) + '☆'.repeat(5 - d.rating);
+                const badge = catColors[d.category] || 'bg-slate-500/15 text-slate-400 border-slate-500/20';
+                const date = new Date(d.date);
+                const dateStr = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                const shortFb = d.feedback.length > 60 ? d.feedback.slice(0, 60) + '…' : d.feedback;
+
+                return `<tr class="table-row border-b border-white/[0.03]">
+                    <td class="px-5 py-3.5 text-slate-500 text-xs font-medium">${data.length - idx}</td>
+                    <td class="px-5 py-3.5 font-medium text-slate-200 whitespace-nowrap">${escHTML(d.name)}</td>
+                    <td class="px-5 py-3.5 text-slate-500 text-xs hidden md:table-cell">${d.email === 'N/A' ? '<span class="text-slate-600">—</span>' : escHTML(d.email)}</td>
+                    <td class="px-5 py-3.5"><span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium border ${badge}">${d.category}</span></td>
+                    <td class="px-5 py-3.5 text-amber-400 text-sm tracking-wide whitespace-nowrap">${stars}</td>
+                    <td class="px-5 py-3.5 text-slate-400 text-xs max-w-[200px] leading-relaxed" title="${escHTML(d.feedback)}">${escHTML(shortFb)}</td>
+                    <td class="px-5 py-3.5 text-slate-500 text-xs whitespace-nowrap hidden lg:table-cell">${dateStr}</td>
+                    <td class="px-5 py-3.5">
+                        <button onclick="deleteEntry(${d.id})" class="del-btn p-1.5 rounded-lg text-slate-600" title="Delete">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function escHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* ── Delete ── */
+        function deleteEntry(id) {
+            let data = getData();
+            data = data.filter(d => d.id !== id);
+            localStorage.setItem('solar_feedback', JSON.stringify(data));
+            loadDashboard();
+            toast('Entry deleted', 'error');
+        }
+
+        /* ── Export CSV ── */
+        function exportCSV() {
+            const data = getData();
+            if (!data.length) { toast('No data to export', 'error'); return; }
+            const headers = ['Name', 'Email', 'Category', 'Rating', 'Feedback', 'Date'];
+            const rows = data.map(d => [
+                `"${d.name}"`, `"${d.email}"`, `"${d.category}"`, d.rating,
+                `"${d.feedback.replace(/"/g, '""')}"`,
+                `"${new Date(d.date).toLocaleString('en-IN')}"`
+            ]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `solar_feedback_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            toast('CSV exported!', 'success');
+        }
+
+        /* ── Toast ── */
+        function toast(msg, type) {
+            const t = document.createElement('div');
+            const cls = type === 'success' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-red-500/15 border-red-500/30 text-red-400';
+            const ico = type === 'success'
+                ? '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                : '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            t.className = `toast fixed top-20 right-5 z-[999] flex items-center gap-3 px-5 py-3 rounded-xl border backdrop-blur-lg ${cls} text-sm font-medium shadow-lg`;
+            t.innerHTML = `${ico}<span>${msg}</span>`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+    </script>
+</body>
+</html>
